@@ -1,0 +1,104 @@
+<header style="background-color:#004d40; color:#fff; padding:1rem; text-align:center; font-family:Arial, sans-serif;">
+  <h1>Carpool App Backend Smoke Test</h1>
+  <p>Quick browser-based validation of critical API endpoints and frontend integration</p>
+</header>
+
+<main style="max-width:600px; margin:2rem auto; font-family:Arial, sans-serif;">
+
+  <section aria-labelledby="api-tests-header" style="margin-bottom:2rem;">
+    <h2 id="api-tests-header" style="color:#004d40;">API Endpoint Tests</h2>
+    <p>Click each button to verify the availability and basic response of key backend API endpoints.</p>
+
+    <div style="display:flex; flex-direction:column; gap:1rem; margin-top:1rem;">
+      <button id="test-auth" type="button" style="padding:0.5rem 1rem; font-size:1rem; cursor:pointer; background:#00796b; color:#fff; border:none; border-radius:4px;">
+        Test Authentication Endpoint
+      </button>
+      <div id="result-auth" aria-live="polite" style="min-height:1.5rem; margin-top:0.25rem;"></div>
+
+      <button id="test-rides" type="button" style="padding:0.5rem 1rem; font-size:1rem; cursor:pointer; background:#00796b; color:#fff; border:none; border-radius:4px;">
+        Test Ride Search Endpoint
+      </button>
+      <div id="result-rides" aria-live="polite" style="min-height:1.5rem; margin-top:0.25rem;"></div>
+
+      <button id="test-profile" type="button" style="padding:0.5rem 1rem; font-size:1rem; cursor:pointer; background:#00796b; color:#fff; border:none; border-radius:4px;">
+        Test Profile Retrieval Endpoint
+      </button>
+      <div id="result-profile" aria-live="polite" style="min-height:1.5rem; margin-top:0.25rem;"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="frontend-tests-header" style="margin-bottom:2rem;">
+    <h2 id="frontend-tests-header" style="color:#004d40;">Frontend Integration Checks</h2>
+    <p>Verify basic frontend UI elements and connectivity.</p>
+
+    <div style="margin-top:1rem;">
+      <button id="test-ui" type="button" style="padding:0.5rem 1rem; font-size:1rem; cursor:pointer; background:#00796b; color:#fff; border:none; border-radius:4px;">
+        Test UI Responsiveness
+      </button>
+      <div id="result-ui" aria-live="polite" style="min-height:1.5rem; margin-top:0.25rem;"></div>
+    </div>
+  </section>
+
+  <section aria-live="polite" aria-atomic="true" style="margin-top:3rem; font-size:0.9rem; color:#555;">
+    <p><strong>Note:</strong> This page is intended for quick smoke testing only. For detailed functional and integration tests, please refer to the full test suite.</p>
+  </section>
+</main>
+
+<script>
+  const apiBase = window.location.origin;
+
+  async function testEndpoint(path, resultElement) {
+    resultElement.textContent = 'Testing...';
+    try {
+      const response = await fetch(apiBase + path, { method: 'GET', credentials: 'same-origin' });
+      if (!response.ok) {
+        resultElement.textContent = `❌ Failed: HTTP ${response.status}`;
+        resultElement.style.color = '#d32f2f';
+        return;
+      }
+      const data = await response.json();
+      resultElement.textContent = '✅ Success';
+      resultElement.style.color = '#388e3c';
+    } catch (error) {
+      resultElement.textContent = `❌ Error: ${error.message}`;
+      resultElement.style.color = '#d32f2f';
+    }
+  }
+
+  document.getElementById('test-auth').addEventListener('click', () => {
+    testEndpoint('/api/auth/status', document.getElementById('result-auth'));
+  });
+
+  document.getElementById('test-rides').addEventListener('click', () => {
+    testEndpoint('/api/rides/search?origin=0,0&destination=1,1', document.getElementById('result-rides'));
+  });
+
+  document.getElementById('test-profile').addEventListener('click', () => {
+    testEndpoint('/api/profile/me', document.getElementById('result-profile'));
+  });
+
+  document.getElementById('test-ui').addEventListener('click', () => {
+    const resultUI = document.getElementById('result-ui');
+    // Simple UI responsiveness check: measure button width changes on window resize
+    const button = document.getElementById('test-ui');
+    const initialWidth = button.offsetWidth;
+    resultUI.textContent = 'Checking UI responsiveness...';
+    resultUI.style.color = '#000';
+
+    function onResize() {
+      const newWidth = button.offsetWidth;
+      if (newWidth !== initialWidth) {
+        resultUI.textContent = '✅ UI is responsive';
+        resultUI.style.color = '#388e3c';
+      } else {
+        resultUI.textContent = '⚠️ UI responsiveness not detected';
+        resultUI.style.color = '#fbc02d';
+      }
+      window.removeEventListener('resize', onResize);
+    }
+
+    window.addEventListener('resize', onResize);
+    // Prompt user to resize window
+    alert('Please resize the browser window now to test UI responsiveness.');
+  });
+</script>
